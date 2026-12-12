@@ -1,0 +1,60 @@
+name: Build ClankerChat IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm zip curl git
+
+      - name: Download ldid
+        run: |
+          curl -fsSL https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64 -o /tmp/ldid
+          chmod +x /tmp/ldid
+          sudo mv /tmp/ldid /usr/local/bin/ldid
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 https://github.com/xybp888/iOS-SDKs.git /tmp/iOS-SDKs
+          SDK_PATH=$(find /tmp/iOS-SDKs -maxdepth 2 -type d -name "iPhoneOS*.sdk" | sort -V | tail -n 1)
+          echo "SDK_PATH=$SDK_PATH" >> $GITHUB_ENV
+
+      - name: Compile Objective-C WKWebView binary (arm64)
+        run: |
+          mkdir -p Payload/ClankerChat.app
+          clang \
+            -target arm64-apple-ios14.0 \
+            -isysroot "$SDK_PATH" \
+            -F "$SDK_PATH/System/Library/Frameworks" \
+            -fobjc-arc \
+            -ObjC \
+            -O2 \
+            -framework UIKit \
+            -framework Foundation \
+            -framework WebKit \
+            -fuse-ld=lld \
+            -o Payload/ClankerChat.app/ClankerChat \
+            src/main.m
+
+      - name: Bundle resources & ad-hoc sign
+        run: |
+          cp Resources/Info.plist Payload/ClankerChat.app/Info.plist
+          cp Resources/index.html Payload/ClankerChat.app/index.html
+          ldid -S Payload/ClankerChat.app/ClankerChat
+          zip -qr ClankerChat.ipa Payload
+
+      - name: Upload ClankerChat.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClankerChat-IPA
+          path: ClankerChat.ipa
