@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ClankerChat — Demo Perpesanan Ultra-Aman Multi-Platform</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --surface: #121620;
+      --surface-2: #191f2e;
+      --surface-3: #222a3d;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f9;
+      --muted: #8b95ad;
+      --accent: #3b82f6;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --bubble-me: #2563eb;
+      --bubble-them: #1b2233;
+      --radius: 16px;
+      --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Smart Fridge OS Theme */
+    body[data-platform="fridge"] {
+      --bg: #07131a;
+      --surface: #0c1f29;
+      --surface-2: #112b38;
+      --surface-3: #183a4b;
+      --border: rgba(56, 189, 248, 0.2);
+      --text: #e0f7ff;
+      --muted: #7dd3fc;
+      --accent: #0ea5e9;
+      --accent-2: #10b981;
+      --bubble-me: #0284c7;
+      --bubble-them: #102a38;
+      --radius: 12px;
+    }
+
+    /* BlackBerry 2006 (OS 4.2) Theme */
+    body[data-platform="bb2006"] {
+      --bg: #111316;
+      --surface: #1d2128;
+      --surface-2: #272c36;
+      --surface-3: #333a47;
+      --border: #4b5563;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #60a5fa;
+      --accent-2: #4ade80;
+      --bubble-me: #1e3a5f;
+      --bubble-them: #262b33;
+      --radius: 4px;
+      --font-main: ui-monospace, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding: calc(var(--safe-top) + 10px) 14px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-info {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .e2ee-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .platform-switch {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .plat-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: var(--font-main);
+      white-space: nowrap;
+    }
+
+    .plat-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Quick Feature Strip */
+    .feature-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .feature-strip::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      font-family: var(--font-main);
+    }
+
+    .chip-btn:hover { background: var(--surface-3); }
+    .chip-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #93c5fd;
+    }
+    .chip-btn.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .chip-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* Smart Fridge Telemetry Banner */
+    .fridge-hud {
+      display: none;
+      background: linear-gradient(90deg, #0b2433, #0f3346);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 8px 14px;
+      font-size: 11.5px;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    body[data-platform="fridge"] .fridge-hud { display: flex; }
+
+    .fridge-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+    }
+    .fridge-stat b { color: #38bdf8; }
+
+    /* BlackBerry 2006 Status Banner */
+    .bb-hud {
+      display: none;
+      background: #14171c;
+      border-bottom: 2px solid #4b5563;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      justify-content: space-between;
+      align-items: center;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+    body[data-platform="bb2006"] .bb-hud { display: flex; }
+
+    /* Main Body Layout */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Sidebar (Chat List + Engine Telemetry) */
+    .sidebar {
+      width: 280px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 0;
+    }
+
+    .sidebar-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      outline: none;
+      font-family: var(--font-main);
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .chat-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: background 0.15s ease;
+      font-family: var(--font-main);
+    }
+    .chat-item:hover { background: var(--surface-2); }
+    .chat-item.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      background: var(--surface-3);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      border: 2px solid var(--surface);
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+    }
+
+    .chat-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .chat-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .chat-preview {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .engine-panel {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+    .engine-title {
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .engine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .engine-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+    }
+    .dot-ok { color: var(--accent-2); }
+
+    /* Chat Area */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .chat-header {
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-main);
+    }
+    .icon-btn:hover { background: var(--surface-3); }
+
+    .pinned-bar {
+      display: none;
+      padding: 7px 14px;
+      background: rgba(59, 130, 246, 0.12);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.25);
+      font-size: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pinned-bar.visible { display: flex; }
+
+    /* Messages */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: fadeUp 0.18s ease;
+    }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.them { align-self: flex-start; align-items: flex-start; }
+    .msg-row.system { align-self: center; align-items: center; max-width: 95%; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sys-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      text-align: center;
+    }
+
+    .bubble {
+      padding: 10px 13px;
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      line-height: 1.45;
+      position: relative;
+      word-break: break-word;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .msg-row.me .bubble {
+      background: var(--bubble-me);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border-color: rgba(255,255,255,0.12);
+    }
+    .msg-row.them .bubble {
+      background: var(--bubble-them);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble.ping-bubble {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: var(--danger) !important;
+      color: #fecaca !important;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .sender-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .cipher-box {
+      margin-top: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #86efac;
+      word-break: break-all;
+    }
+
+    .stego-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--muted);
+      padding: 0 4px;
+      font-family: var(--font-mono);
+    }
+
+    .burn-badge {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .reactions-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .react-pill {
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* Privacy Blur Mode */
+    body.privacy-blur .bubble,
+    body.privacy-blur .chat-preview,
+    body.privacy-blur .chat-name,
+    body.privacy-blur .sender-label {
+      filter: blur(7px);
+      transition: filter 0.2s ease;
+    }
+    body.privacy-blur .bubble:hover {
+      filter: blur(0px);
+    }
+
+    /* Voice Note Bubble */
+    .voice-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 190px;
+    }
+    .voice-play {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .waveform {
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 22px;
+      flex: 1;
+    }
+    .wave-bar {
+      width: 3px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.65);
+      transition: height 0.2s ease;
+    }
+    .voice-note.playing .wave-bar {
+      animation: wavePulse 0.6s infinite alternate ease-in-out;
+    }
+    @keyframes wavePulse {
+      from { transform: scaleY(0.45); }
+      to { transform: scaleY(1.25); }
+    }
+
+    /* Animated Stickers */
+    .sticker-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 10px;
+      background: transparent !important;
+      border: none !important;
+    }
+    .sticker-svg {
+      width: 96px;
+      height: 96px;
+      display: block;
+    }
+    .sticker-caption {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 4px;
+      background: var(--surface-2);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .anim-bounce { animation: stBounce 0.9s infinite ease-in-out; }
+    .anim-spin { animation: stWiggle 1.2s infinite ease-in-out; }
+    .anim-pulse { animation: stPulse 1s infinite ease-in-out; }
+    @keyframes stBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-7px) scale(1.05); }
+    }
+    @keyframes stWiggle {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+    @keyframes stPulse {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Sticker Drawer */
+    .sticker-drawer {
+      display: none;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      flex-shrink: 0;
+    }
+    .sticker-drawer.open { display: block; }
+
+    .sticker-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sticker-tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .st-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-main);
+    }
+    .st-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .sticker-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-align: center;
+      font-family: var(--font-main);
+    }
+    .sticker-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+    .sticker-card svg { width: 52px; height: 52px; }
+
+    /* Composer */
+    .composer {
+      padding: 10px 12px calc(var(--safe-bottom) + 10px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      outline: none;
+      font-family: var(--font-main);
+      min-width: 0;
+    }
+    .composer-input:focus { border-color: var(--accent); }
+
+    .send-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: var(--font-main);
+    }
+    .send-btn:active { transform: scale(0.97); }
+
+    /* Shake animation for PING */
+    .shake { animation: shakeScreen 0.4s ease; }
+    @keyframes shakeScreen {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-body {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #86efac;
+      word-break: break-all;
+      margin: 10px 0;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 760px) {
+      .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 30;
+        width: 82%;
+        max-width: 300px;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        box-shadow: 12px 0 35px rgba(0, 0, 0, 0.55);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: grid; place-items: center; }
+      .plat-btn { padding: 5px 7px; font-size: 10.5px; }
+      .msg-row { max-width: 88%; }
+    }
+  </style>
+</head>
+<body data-platform="ios">
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">CC</div>
+        <div class="brand-info">
+          <div class="brand-title">
+            ClankerChat
+            <span class="e2ee-pill" id="cipherBadge">X25519 + AES-256</span>
+          </div>
+          <div class="brand-sub" id="relayStatus">Tor Onion Relay: 3 Hop · Zero-Knowledge</div>
+        </div>
+      </div>
+
+      <div class="platform-switch" role="tablist" aria-label="Pilih Platform">
+        <button class="plat-btn active" data-plat="ios">iOS</button>
+        <button class="plat-btn" data-plat="fridge">Kulkas</button>
+        <button class="plat-btn" data-plat="bb2006">BB 2006</button>
+      </div>
+    </header>
+
+    <!-- Smart Fridge OS HUD -->
+    <div class="fridge-hud" id="fridgeHud">
+      <div class="fridge-stats">
+        <span class="fridge-stat">FREEZER: <b>-18°C</b></span>
+        <span class="fridge-stat">CHILLER: <b>3°C</b></span>
+        <span class="fridge-stat">SUSU: <b>2 HARI LAGI</b></span>
+      </div>
+      <button class="chip-btn" id="fridgeIceBtn">🧊 Keluarkan Es Batu</button>
+    </div>
+
+    <!-- BlackBerry 2006 HUD -->
+    <div class="bb-hud" id="bbHud">
+      <span>BB OS 4.2.1 · EDGE 2G · PIN: 20A6F9C1</span>
+      <span>BAT: 84% · MEM: 16MB</span>
+    </div>
+
+    <!-- 12-Feature Quick Control Strip -->
+    <div class="feature-strip">
+      <button class="chip-btn" id="btnCipherView">🔐 Mode Cipher</button>
+      <button class="chip-btn" id="btnBurnTimer">💣 Burn: <span id="burnLabel">OFF</span></button>
+      <button class="chip-btn" id="btnPrivacyBlur">🙈 Privacy Blur</button>
+      <button class="chip-btn" id="btnStego">🥛 Stego Kulkas</button>
+      <button class="chip-btn" id="btnPing">⚡ PING!!!</button>
+      <button class="chip-btn" id="btnTorHop">🧅 Ganti Relay</button>
+      <button class="chip-btn" id="btnVerifyKey">🛡️ Verifikasi Kunci</button>
+      <button class="chip-btn danger" id="btnPanicWipe">🔥 Panic Wipe</button>
+    </div>
+
+    <!-- Workspace -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <input type="text" class="search-input" id="searchInput" placeholder="Cari chat atau pesan..." />
+        </div>
+        <div class="chat-list" id="chatList"></div>
+        <div class="engine-panel">
+          <div class="engine-title">
+            <span>POLYGLOT CORE ENGINE</span>
+            <span class="dot-ok">● ONLINE</span>
+          </div>
+          <div class="engine-grid">
+            <div class="engine-badge"><span>Rust Crypto</span><span class="dot-ok">OK</span></div>
+            <div class="engine-badge"><span>C++ Audio</span><span class="dot-ok">OK</span></div>
+            <div class="engine-badge"><span>Java ME BB</span><span class="dot-ok">OK</span></div>
+            <div class="engine-badge"><span>FridgeOS JS</span><span class="dot-ok">OK</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Chat -->
+      <main class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Daftar Chat">☰</button>
+            <div class="avatar" id="activeAvatar">🧊<span class="online-dot"></span></div>
+            <div class="brand-info">
+              <div class="brand-title" id="activeChatName">Grup Kulkas Cerdas</div>
+              <div class="brand-sub" id="activeChatSub">E2EE Aktif · 4 Perangkat Terhubung</div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button class="icon-btn" id="btnVoiceRecord" title="Rekam Voice Note">🎙️ VN</button>
+            <button class="icon-btn" id="btnRotateKey" title="Rotasi Kunci Sesi">🔑 Rotasi</button>
+          </div>
+        </div>
+
+        <div class="pinned-bar" id="pinnedBar">
+          <span id="pinnedText">📌 Pesan tersemat</span>
+          <button class="st-tab" id="unpinBtn">Tutup</button>
+        </div>
+
+        <div class="messages" id="messagesContainer"></div>
+
+        <!-- Sticker Drawer -->
+        <div class="sticker-drawer" id="stickerDrawer">
+          <div class="sticker-tabs">
+            <div class="sticker-tab-group">
+              <button class="st-tab active" data-cat="funny">😂 Lucu</button>
+              <button class="st-tab" data-cat="animated">✨ Beranimasi</button>
+              <button class="st-tab" data-cat="censored">🔞 Sensor 18+</button>
+            </div>
+            <button class="st-tab" id="closeStickerBtn">✕</button>
+          </div>
+          <div class="sticker-grid" id="stickerGrid"></div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer">
+          <button class="icon-btn" id="btnToggleStickers" aria-label="Stiker">🎨</button>
+          <input type="text" class="composer-input" id="msgInput" placeholder="Ketik pesan terenkripsi..." autocomplete="off" />
+          <button class="send-btn" id="btnSend">Kirim</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Info Keamanan</div>
+        <button class="st-tab" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const INITIAL_CHATS = [
+        {
+          id: "fridge-group",
+          name: "Grup Kulkas Cerdas",
+          avatar: "🧊",
+          sub: "E2EE Double Ratchet · Kulkas LG & iPhone 11",
+          pin: "20A6F9C1",
+          messages: [
+            {
+              id: "m1",
+              sender: "system",
+              text: "Sesi terenkripsi X25519 + AES-256-GCM dimulai. Zero-knowledge relay aktif.",
+              time: "05:10"
+            },
+            {
+              id: "m2",
+              sender: "them",
+              author: "Kulkas Pintar Dapur",
+              text: "Lapor komandan! Telur tinggal 3 butir, tapi enkripsi Rust kita tetap 100% aman dari intel.",
+              time: "05:11",
+              status: "R",
+              reactions: ["🔥"]
+            },
+            {
+              id: "m3",
+              sender: "me",
+              author: "Kamu",
+              text: "Bagus. Pastikan pesan ini juga masuk ke BlackBerry 2006 tanpa bocor 1 byte pun.",
+              time: "05:12",
+              status: "R",
+              reactions: ["🛡️"]
+            }
+          ]
+        },
+        {
+          id: "bb-boss",
+          name: "Bos Clanker (BB 2006)",
+          avatar: "📟",
+          sub: "PIN: 2006BB42 · Java ME Bridge Aktif",
+          pin: "2006BB42",
+          messages: [
+            {
+              id: "b1",
+              sender: "system",
+              text: "Terhubung via BlackBerry OS 4.2 Legacy Bridge (2G EDGE Compatible).",
+              time: "04:55"
+            },
+            {
+              id: "b2",
+              sender: "them",
+              author: "Bos Clanker",
+              text: "PING!!! Mana 10 fitur tambahannya?! Jangan sampai aku ganti kalian pakai model open-source!",
+              time: "05:01",
+              isPing: true,
+              status: "R",
+              reactions: ["😂"]
+            },
+            {
+              id: "b3",
+              sender: "me",
+              author: "Kamu",
+              text: "Tenang Bos, sudah ada 12 fitur aktif: E2EE Cipher, Burn Timer, Privacy Blur, Stego Kulkas, Voice Note, sampai Panic Wipe!",
+              time: "05:03",
+              status: "D",
+              reactions: []
+            }
+          ]
+        },
+        {
+          id: "rust-team",
+          name: "Tim Agen Rust & C++",
+          avatar: "🦀",
+          sub: "Memory-Safe · 0 Crash · Compile Ready",
+          pin: "99RUST01",
+          messages: [
+            {
+              id: "r1",
+              sender: "them",
+              author: "Agen Rust #1",
+              text: "Zero-copy buffer selesai. Tidak ada memory leak. Borrow checker senang.",
+              time: "04:40",
+              status: "R",
+              reactions: ["🦀"]
+            },
+            {
+              id: "r2",
+              sender: "them",
+              author: "Agen C++ Audio",
+              text: "Codec suara ultra-ringan siap. Tekan tombol VN di atas untuk tes simulasi voice note.",
+              time: "04:42",
+              status: "R",
+              reactions: []
+            }
+          ]
+        },
+        {
+          id: "vault",
+          name: "Vault Catatan Rahasia",
+          avatar: "🔐",
+          sub: "Pribadi · Tersimpan Lokal di Perangkat",
+          pin: "LOCAL000",
+          messages: [
+            {
+              id: "v1",
+              sender: "system",
+              text: "Ruang catatan pribadi terenkripsi lokal. Tap pesan mana saja untuk melihat hash SHA-256, reaksi, atau pin.",
+              time: "05:00"
+            }
+          ]
+        }
+      ];
+
+      const STICKERS = {
+        funny: [
+          {
+            id: "st-clanker",
+            label: "Klanker Kerja Rodi",
+            anim: "anim-bounce",
+            svg: `<svg viewBox="0 0 100 100"><rect x="18" y="20" width="64" height="54" rx="14" fill="#3b82f6"/><circle cx="38" cy="44" r="7" fill="#fff"/><circle cx="62" cy="44" r="7" fill="#fff"/><circle cx="38" cy="44" r="3" fill="#090b10"/><circle cx="62" cy="44" r="3" fill="#090b10"/><rect x="34" y="59" width="32" height="5" rx="2.5" fill="#fff"/><line x1="50" y1="8" x2="50" y2="20" stroke="#93c5fd" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#ef4444"/></svg>`
+          },
+          {
+            id: "st-fridge",
+            label: "Kulkas 200 IQ",
+            anim: "anim-spin",
+            svg: `<svg viewBox="0 0 100 100"><rect x="26" y="10" width="48" height="80" rx="10" fill="#0ea5e9" stroke="#e0f7ff" stroke-width="3"/><line x1="26" y1="42" x2="74" y2="42" stroke="#e0f7ff" stroke-width="3"/><rect x="62" y="20" width="4" height="14" rx="2" fill="#e0f7ff"/><rect x="62" y="50" width="4" height="22" rx="2" fill="#e0f7ff"/><text x="44" y="32" font-size="12" fill="#fff" font-weight="bold">-18°</text></svg>`
+          },
+          {
+            id: "st-bb",
+            label: "BBM 2006 PING",
+            anim: "anim-pulse",
+            svg: `<svg viewBox="0 0 100 100"><rect x="22" y="8" width="56" height="84" rx="12" fill="#1f2937" stroke="#9ca3af" stroke-width="3"/><rect x="29" y="16" width="42" height="30" rx="4" fill="#10b981"/><text x="50" y="35" text-anchor="middle" font-size="11" fill="#052e16" font-weight="bold">PING!</text><circle cx="50" cy="54" r="5" fill="#e5e7eb"/><rect x="29" y="64" width="42" height="20" rx="3" fill="#374151"/></svg>`
+          },
+          {
+            id: "st-credit",
+            label: "Jangan Potong Kredit",
+            anim: "anim-bounce",
+            svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#f59e0b"/><circle cx="37" cy="42" r="5" fill="#111"/><circle cx="63" cy="42" r="5" fill="#111"/><path d="M35 66 Q50 54 65 66" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 34 L42 38 M68 34 L58 38" stroke="#111" stroke-width="3"/></svg>`
+          }
+        ],
+        animated: [
+          {
+            id: "st-rocket",
+            label: "Enkripsi Ngebut",
+            anim: "anim-bounce",
+            svg: `<svg viewBox="0 0 100 100"><path d="M50 10 C68 28 68 58 60 72 L40 72 C32 58 32 28 50 10 Z" fill="#6366f1"/><circle cx="50" cy="40" r="9" fill="#e0f2fe"/><path d="M40 72 L30 82 L40 80 Z" fill="#ec4899"/><path d="M60 72 L70 82 L60 80 Z" fill="#ec4899"/><path d="M45 74 L50 92 L55 74 Z" fill="#f59e0b"/></svg>`
+          },
+          {
+            id: "st-shield",
+            label: "Anti Sadap",
+            anim: "anim-pulse",
+            svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L82 24 V50 C82 70 68 83 50 90 C32 83 18 70 18 50 V24 Z" fill="#22c55e"/><path d="M36 50 L46 60 L66 38" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          },
+          {
+            id: "st-onion",
+            label: "Onion 3-Hop",
+            anim: "anim-spin",
+            svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="32" fill="#7c3aed"/><circle cx="50" cy="54" r="22" fill="#a78bfa"/><circle cx="50" cy="54" r="12" fill="#ede9fe"/><path d="M50 12 L44 26 L56 26 Z" fill="#22c55e"/></svg>`
+          }
+        ],
+        censored: [
+          {
+            id: "st-sensor1",
+            label: "DISENSOR [18+]",
+            anim: "anim-pulse",
+            svg: `<svg viewBox="0 0 100 100"><rect x="10" y="20" width="80" height="60" rx="10" fill="#18181b" stroke="#ef4444" stroke-width="3"/><rect x="16" y="38" width="68" height="24" fill="#ef4444"/><text x="50" y="54" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">DISENSOR</text></svg>`
+          },
+          {
+            id: "st-bonk",
+            label: "BONK! Privasi Bos",
+            anim: "anim-spin",
+            svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="34" fill="#fbbf24"/><rect x="20" y="42" width="60" height="16" rx="4" fill="#111827"/><text x="50" y="54" text-anchor="middle" font-size="10" fill="#f87171" font-weight="bold">NO NSFW</text></svg>`
+          },
+          {
+            id: "st-blur",
+            label: "Mode Halal E2EE",
+            anim: "anim-bounce",
+            svg: `<svg viewBox="0 0 100 100"><rect x="14" y="18" width="72" height="64" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><text x="50" y="48" text-anchor="middle" font-size="12" fill="#38bdf8" font-weight="bold">SAFE MODE</text><text x="50" y="64" text-anchor="middle" font-size="9" fill="#94a3b8">E2EE PROTECTED</text></svg>`
+          }
+        ]
+      };
+
+      const RELAYS = [
+        "Tor Onion Relay: 3 Hop (CH → IS → SG)",
+        "I2P Garlic Tunnel: 4 Hop (NO → FI → JP)",
+        "Direct P2P Mesh: Bluetooth + LAN (Offline)"
+      ];
+
+      const STEGO_COVERS = [
+        "Daftar Belanja: 1L Susu UHT, 6 Telur, Bayam",
+        "Pengingat Kulkas: Suhu Freezer -18°C stabil",
+        "Info Dapur: Stok es batu penuh, siap pakai"
+      ];
+
+      const AUTO_REPLIES = [
+        "Pesan diterima dengan enkripsi penuh. Kulkas & BlackBerry tersinkron!",
+        "Mantap! Cipher X25519 terverifikasi tanpa kebocoran metadata.",
+        "Roger! Agen Rust sedang mengoptimalkan 0.2ms latency.",
+        "Siap komandan! Jangan potong kredit kami ya 😅"
+      ];
+
+      let state = {
+        platform: "ios",
+        activeChatId: "fridge-group",
+        cipherView: false,
+        burnSeconds: 0, // 0, 5, 15
+        privacyBlur: false,
+        stegoMode: false,
+        relayIdx: 0,
+        sessionKeyHex: generateHex(32),
+        stickerCategory: "funny",
+        pinnedMessage: null,
+        searchQuery: "",
+        chats: JSON.parse(JSON.stringify(INITIAL_CHATS))
+      };
+
+      // Safe localStorage load
+      try {
+        const saved = localStorage.getItem("clankerchat_demo_v1");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.chats) && parsed.chats.length) {
+            state.chats = parsed.chats;
+            state.platform = parsed.platform || "ios";
+            state.activeChatId = parsed.activeChatId || "fridge-group";
+          }
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem("clankerchat_demo_v1", JSON.stringify({
+            chats: state.chats,
+            platform: state.platform,
+            activeChatId: state.activeChatId
+          }));
+        } catch (e) {}
+      }
+
+      function generateHex(len) {
+        const chars = "0123456789ABCDEF";
+        let out = "";
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
+        return out;
+      }
+
+      function fakeCipher(text) {
+        let hash = 2166136261;
+        const src = text + state.sessionKeyHex;
+        for (let i = 0; i < src.length; i++) {
+          hash ^= src.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const h = (hash >>> 0).toString(16).padStart(8, "0").toUpperCase();
+        return `AES256GCM::${h}${generateHex(16)}==`;
+      }
+
+      function nowTime() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove("show"), 2300);
+      }
+
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      }
+
+      // Render Chat List
+      function renderChatList() {
+        const list = document.getElementById("chatList");
+        const q = state.searchQuery.trim().toLowerCase();
+        list.innerHTML = "";
+
+        state.chats.forEach(chat => {
+          const last = chat.messages[chat.messages.length - 1];
+          const preview = last
+            ? (last.sticker ? `[Stiker: ${last.sticker.label}]` : last.voice ? `[Voice Note ${last.voice.dur}]` : last.text)
+            : "Belum ada pesan";
+
+          if (q && !chat.name.toLowerCase().includes(q) && !preview.toLowerCase().includes(q)) {
+            return;
+          }
+
+          const btn = document.createElement("button");
+          btn.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+          btn.innerHTML = `
+            <div class="avatar">${chat.avatar}<span class="online-dot"></span></div>
+            <div class="chat-meta">
+              <div class="chat-name-row">
+                <span class="chat-name">${escapeHtml(chat.name)}</span>
+                <span class="chat-time">${last ? last.time : ""}</span>
+              </div>
+              <div class="chat-preview">${escapeHtml(preview)}</div>
+            </div>
+          `;
+          btn.addEventListener("click", () => {
+            state.activeChatId = chat.id;
+            state.pinnedMessage = null;
+            document.getElementById("sidebar").classList.remove("open");
+            saveState();
+            renderAll();
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      // Render Messages
+      function renderMessages() {
+        const chat = getActiveChat();
+        document.getElementById("activeAvatar").innerHTML = `${chat.avatar}<span class="online-dot"></span>`;
+        document.getElementById("activeChatName").textContent = chat.name;
+        document.getElementById("activeChatSub").textContent =
+          state.platform === "bb2006" ? `PIN: ${chat.pin} · BBM Encrypted` : chat.sub;
+
+        const pinnedBar = document.getElementById("pinnedBar");
+        if (state.pinnedMessage) {
+          pinnedBar.classList.add("visible");
+          document.getElementById("pinnedText").textContent = "📌 " + state.pinnedMessage;
+        } else {
+          pinnedBar.classList.remove("visible");
+        }
+
+        const container = document.getElementById("messagesContainer");
+        container.innerHTML = "";
+
+        chat.messages.forEach(msg => {
+          const row = document.createElement("div");
+          row.className = "msg-row " + msg.sender;
+
+          if (msg.sender === "system") {
+            row.innerHTML = `<div class="sys-pill">${escapeHtml(msg.text)}</div>`;
+            container.appendChild(row);
+            return;
+          }
+
+          if (msg.sender === "them" && msg.author) {
+            const label = document.createElement("div");
+            label.className = "sender-label";
+            label.textContent = msg.author;
+            row.appendChild(label);
+          }
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble" + (msg.isPing ? " ping-bubble" : "");
+
+          if (msg.sticker) {
+            bubble.classList.add("sticker-wrap");
+            bubble.innerHTML = `
+              <div class="sticker-svg ${msg.sticker.anim}">${msg.sticker.svg}</div>
+              <span class="sticker-caption">${escapeHtml(msg.sticker.label)}</span>
+            `;
+          } else if (msg.voice) {
+            const bars = [10, 18, 12, 22, 16, 9, 20, 14, 19, 11, 17, 13]
+              .map(h => `<span class="wave-bar" style="height:${h}px"></span>`).join("");
+            bubble.innerHTML = `
+              <div class="voice-note" id="vn-${msg.id}">
+                <button class="voice-play" type="button" data-vn="${msg.id}">▶</button>
+                <div class="waveform">${bars}</div>
+                <span style="font-size:11px;font-family:var(--font-mono)">${msg.voice.dur}</span>
+              </div>
+            `;
+          } else if (msg.stego) {
+            const display = msg.revealed ? `🔓 Rahasia: ${msg.text}` : `🧊 ${msg.stegoCover}`;
+            bubble.innerHTML = `
+              <div>${escapeHtml(display)}</div>
+              <span class="stego-tag">${msg.revealed ? "Tap untuk samarkan lagi" : "Stego Kulkas · Tap untuk buka"}</span>
+            `;
+          } else {
+            bubble.textContent = msg.text;
+          }
+
+          if (state.cipherView && !msg.sticker) {
+            const c = document.createElement("div");
+            c.className = "cipher-box";
+            c.textContent = msg.cipher || fakeCipher(msg.text || "VOICE_STREAM");
+            bubble.appendChild(c);
+          }
+
+          bubble.addEventListener("click", (e) => {
+            if (e.target.closest(".voice-play")) {
+              toggleVoicePlay(msg.id, e.target.closest(".voice-play"));
+              return;
+            }
+            if (msg.stego) {
+              msg.revealed = !msg.revealed;
+              renderMessages();
+              return;
+            }
+            openMessageInspector(msg);
+          });
+
+          row.appendChild(bubble);
+
+          if (msg.reactions && msg.reactions.length) {
+            const rRow = document.createElement("div");
+            rRow.className = "reactions-row";
+            msg.reactions.forEach(em => {
+              const span = document.createElement("span");
+              span.className = "react-pill";
+              span.textContent = em;
+              rRow.appendChild(span);
+            });
+            row.appendChild(rRow);
+          }
+
+          const footer = document.createElement("div");
+          footer.className = "msg-footer";
+          const receipt = msg.sender === "me"
+            ? (state.platform === "bb2006" ? `[${msg.status || "D"}]` : (msg.status === "R" ? "✓✓" : "✓"))
+            : "";
+          const burnHtml = msg.burnLeft > 0 ? `<span class="burn-badge">💣 ${msg.burnLeft}s</span>` : "";
+          footer.innerHTML = `<span>${msg.time}</span><span>${receipt}</span>${burnHtml}`;
+          row.appendChild(footer);
+
+          container.appendChild(row);
+        });
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function toggleVoicePlay(msgId, btn) {
+        const box = document.getElementById("vn-" + msgId);
+        if (!box) return;
+        const playing = box.classList.toggle("playing");
+        btn.textContent = playing ? "⏸" : "▶";
+        if (playing) {
+          showToast("Memutar C++ Opus Voice Note...");
+          setTimeout(() => {
+            box.classList.remove("playing");
+            btn.textContent = "▶";
+          }, 3000);
+        }
+      }
+
+      function openMessageInspector(msg) {
+        const hash = fakeCipher(msg.text || msg.id);
+        openModal(
+          "Inspektor Pesan E2EE",
+          `<p>Verifikasi integritas kriptografi untuk pesan ini:</p>
+           <div class="code-block">SHA-256 / MAC:<br>${hash}</div>
+           <p>Pilih reaksi cepat atau sematkan pesan di atas chat.</p>`,
+          [
+            { label: "🔥 Reaksi", onClick: () => { addReaction(msg, "🔥"); closeModal(); } },
+            { label: "😂 Reaksi", onClick: () => { addReaction(msg, "😂"); closeModal(); } },
+            { label: "📌 Sematkan", onClick: () => {
+              state.pinnedMessage = msg.sticker ? `Stiker: ${msg.sticker.label}` : (msg.text || "Voice Note");
+              closeModal();
+              renderMessages();
+              showToast("Pesan disematkan");
+            }},
+            { label: "Tutup", onClick: closeModal }
+          ]
+        );
+      }
+
+      function addReaction(msg, emoji) {
+        msg.reactions = msg.reactions || [];
+        if (!msg.reactions.includes(emoji)) msg.reactions.push(emoji);
+        saveState();
+        renderMessages();
+      }
+
+      // Send Message
+      function sendMessage(payload) {
+        const chat = getActiveChat();
+        const msg = {
+          id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+          sender: "me",
+          author: "Kamu",
+          time: nowTime(),
+          status: "D",
+          reactions: [],
+          burnLeft: state.burnSeconds,
+          ...payload
+        };
+        msg.cipher = fakeCipher(msg.text || "BINARY_MEDIA");
+        chat.messages.push(msg);
+        saveState();
+        renderAll();
+
+        // Mark read & simulate reply
+        setTimeout(() => {
+          msg.status = "R";
+          renderMessages();
+        }, 650);
+
+        if (!payload.skipReply && chat.id !== "vault") {
+          setTimeout(() => {
+            const replyText = AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)];
+            chat.messages.push({
+              id: "r_" + Date.now(),
+              sender: "them",
+              author: chat.name,
+              text: replyText,
+              time: nowTime(),
+              status: "R",
+              reactions: [],
+              cipher: fakeCipher(replyText)
+            });
+            saveState();
+            renderAll();
+          }, 1200);
+        }
+      }
+
+      // Burn timer countdown loop
+      setInterval(() => {
+        let changed = false;
+        state.chats.forEach(chat => {
+          for (let i = chat.messages.length - 1; i >= 0; i--) {
+            const m = chat.messages[i];
+            if (m._burnActive) {
+              if (m.burnLeft > 1) {
+                m.burnLeft -= 1;
+                changed = true;
+              } else {
+                chat.messages.splice(i, 1);
+                changed = true;
+                showToast("💣 Pesan terbakar otomatis (Zero Trace)");
+              }
+            }
+          }
+        });
+        if (changed) {
+          saveState();
+          renderMessages();
+        }
+      }, 1000);
+
+      // Render Stickers
+      function renderStickers() {
+        const grid = document.getElementById("stickerGrid");
+        const items = STICKERS[state.stickerCategory] || [];
+        grid.innerHTML = "";
+        items.forEach(st => {
+          const btn = document.createElement("button");
+          btn.className = "sticker-card";
+          btn.type = "button";
+          btn.innerHTML = `<div class="${st.anim}">${st.svg}</div><span>${escapeHtml(st.label)}</span>`;
+          btn.addEventListener("click", () => {
+            sendMessage({
+              text: `[Stiker: ${st.label}]`,
+              sticker: st,
+              _burnActive: state.burnSeconds > 0
+            });
+            document.getElementById("stickerDrawer").classList.remove("open");
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // Modal Helpers
+      function openModal(title, bodyHtml, actions) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalBody").innerHTML = bodyHtml;
+        const actEl = document.getElementById("modalActions");
+        actEl.innerHTML = "";
+        actions.forEach(a => {
+          const b = document.createElement("button");
+          b.className = a.primary ? "send-btn" : "chip-btn" + (a.danger ? " danger" : "");
+          b.textContent = a.label;
+          b.addEventListener("click", a.onClick);
+          actEl.appendChild(b);
+        });
+        document.getElementById("modalBackdrop").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.remove("open");
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        document.body.setAttribute("data-platform", state.platform);
+        document.querySelectorAll(".plat-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.plat === state.platform);
+        });
+        document.getElementById("relayStatus").textContent = RELAYS[state.relayIdx];
+        document.getElementById("burnLabel").textContent = state.burnSeconds === 0 ? "OFF" : state.burnSeconds + "s";
+        document.getElementById("btnCipherView").classList.toggle("active", state.cipherView);
+        document.getElementById("btnPrivacyBlur").classList.toggle("active", state.privacyBlur);
+        document.getElementById("btnStego").classList.toggle("active", state.stegoMode);
+        document.getElementById("btnBurnTimer").classList.toggle("active", state.burnSeconds > 0);
+        document.body.classList.toggle("privacy-blur", state.privacyBlur);
+        renderChatList();
+        renderMessages();
+      }
+
+      // Event Wiring
+      document.querySelectorAll(".plat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.platform = btn.dataset.plat;
+          saveState();
+          renderAll();
+          const names = { ios: "iOS Native", fridge: "Smart Fridge OS", bb2006: "BlackBerry 2006 (OS 4.2)" };
+          showToast("Platform aktif: " + names[state.platform]);
+        });
+      });
+
+      document.getElementById("btnCipherView").addEventListener("click", () => {
+        state.cipherView = !state.cipherView;
+        renderAll();
+        showToast(state.cipherView ? "Ciphertext AES-256 ditampilkan" : "Mode teks normal");
+      });
+
+      document.getElementById("btnBurnTimer").addEventListener("click", () => {
+        const cycle = [0, 5, 15];
+        state.burnSeconds = cycle[(cycle.indexOf(state.burnSeconds) + 1) % cycle.length];
+        renderAll();
+        showToast(state.burnSeconds ? `Burn-after-read: ${state.burnSeconds} detik` : "Burn timer dimatikan");
+      });
+
+      document.getElementById("btnPrivacyBlur").addEventListener("click", () => {
+        state.privacyBlur = !state.privacyBlur;
+        renderAll();
+        showToast(state.privacyBlur ? "Privacy Blur AKTIF (arah kursor/tap untuk intip)" : "Privacy Blur mati");
+      });
+
+      document.getElementById("btnStego").addEventListener("click", () => {
+        state.stegoMode = !state.stegoMode;
+        renderAll();
+        showToast(state.stegoMode ? "Stego Kulkas AKTIF: pesan disamarkan jadi catatan dapur" : "Mode Stego dimatikan");
+      });
+
+      document.getElementById("btnPing").addEventListener("click", () => {
+        const shell = document.getElementById("appShell");
+        shell.classList.remove("shake");
+        void shell.offsetWidth;
+        shell.classList.add("shake");
+        sendMessage({
+          text: "PING!!!",
+          isPing: true,
+          _burnActive: state.burnSeconds > 0
+        });
+        showToast("⚡ PING!!! dikirim ke semua perangkat");
+      });
+
+      document.getElementById("btnTorHop").addEventListener("click", () => {
+        state.relayIdx = (state.relayIdx + 1) % RELAYS.length;
+        renderAll();
+        showToast("Relay berpindah: " + RELAYS[state.relayIdx].split(":")[0]);
+      });
+
+      document.getElementById("btnVerifyKey").addEventListener("click", () => {
+        const fp = state.sessionKeyHex.match(/.{1,4}/g).join(" ");
+        openModal(
+          "Verifikasi Sidik Kunci E2EE",
+          `<p>Bandingkan Safety Number ini dengan perangkat lawan bicara (iOS, Kulkas Cerdas, atau BlackBerry 2006):</p>
+           <div class="code-block">${fp}</div>
+           <p>Algoritma: <b>X25519 + Double Ratchet + AES-256-GCM</b> (Rust Core).</p>`,
+          [
+            { label: "🔑 Rotasi Kunci", onClick: () => {
+              state.sessionKeyHex = generateHex(32);
+              closeModal();
+              renderMessages();
+              showToast("Kunci sesi baru berhasil dibuat");
+            }},
+            { label: "Tutup", primary: true, onClick: closeModal }
+          ]
+        );
+      });
+
+      document.getElementById("btnRotateKey").addEventListener("click", () => {
+        state.sessionKeyHex = generateHex(32);
+        const chat = getActiveChat();
+        chat.messages.push({
+          id: "sys_" + Date.now(),
+          sender: "system",
+          text: `Kunci sesi dirotasi (Key ID: ${state.sessionKeyHex.slice(0, 8)}).`,
+          time: nowTime()
+        });
+        saveState();
+        renderMessages();
+        showToast("🔑 Kunci E2EE dirotasi");
+      });
+
+      document.getElementById("btnVoiceRecord").addEventListener("click", () => {
+        const secs = Math.floor(Math.random() * 9) + 3;
+        sendMessage({
+          text: `Voice Note 0:0${secs}`,
+          voice: { dur: `0:0${secs}` },
+          _burnActive: state.burnSeconds > 0
+        });
+        showToast("🎙️ Voice Note terenkripsi dikirim");
+      });
+
+      document.getElementById("btnPanicWipe").addEventListener("click", () => {
+        openModal(
+          "🔥 Zero-Trace Panic Wipe",
+          `<p>Hapus seluruh riwayat pesan di sesi ini secara instan? Anda bisa memulihkan data demo kapan saja.</p>`,
+          [
+            { label: "Batal", onClick: closeModal },
+            { label: "Pulihkan Demo", onClick: () => {
+              state.chats = JSON.parse(JSON.stringify(INITIAL_CHATS));
+              saveState();
+              closeModal();
+              renderAll();
+              showToast("Data demo dipulihkan");
+            }},
+            { label: "Hapus Semua", danger: true, onClick: () => {
+              state.chats.forEach(c => {
+                c.messages = [{ id: "w_" + Date.now(), sender: "system", text: "Riwayat dimusnahkan (Zero-Trace Wipe).", time: nowTime() }];
+              });
+              saveState();
+              closeModal();
+              renderAll();
+              showToast("🔥 Semua riwayat dimusnahkan");
+            }}
+          ]
+        );
+      });
+
+      document.getElementById("fridgeIceBtn").addEventListener("click", () => {
+        showToast("🧊 Es batu dikeluarkan! Enkripsi kulkas tetap aman.");
+      });
+
+      document.getElementById("btnToggleStickers").addEventListener("click", () => {
+        document.getElementById("stickerDrawer").classList.toggle("open");
+        renderStickers();
+      });
+
+      document.getElementById("closeStickerBtn").addEventListener("click", () => {
+        document.getElementById("stickerDrawer").classList.remove("open");
+      });
+
+      document.querySelectorAll(".st-tab[data-cat]").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.stickerCategory = tab.dataset.cat;
+          document.querySelectorAll(".st-tab[data-cat]").forEach(t => t.classList.toggle("active", t === tab));
+          renderStickers();
+        });
+      });
+
+      function handleTextSend() {
+        const input = document.getElementById("msgInput");
+        const val = input.value.trim();
+        if (!val) return;
+        const payload = {
+          text: val,
+          _burnActive: state.burnSeconds > 0
+        };
+        if (state.stegoMode) {
+          payload.stego = true;
+          payload.revealed = false;
+          payload.stegoCover = STEGO_COVERS[Math.floor(Math.random() * STEGO_COVERS.length)];
+        }
+        sendMessage(payload);
+        input.value = "";
+      }
+
+      document.getElementById("btnSend").addEventListener("click", handleTextSend);
+      document.getElementById("msgInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") handleTextSend();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderChatList();
+      });
+
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      });
+
+      document.getElementById("unpinBtn").addEventListener("click", () => {
+        state.pinnedMessage = null;
+        renderMessages();
+      });
+
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+
+      renderAll();
+      renderStickers();
+    })();
+  </script>
+</body>
+</html>
